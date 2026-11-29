@@ -1,0 +1,95 @@
+services:
+  mysql-mall:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: parkwise_mall
+      MYSQL_USER: ${DB_USER:-parkwise}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    ports: ["3307:3306"]
+    volumes:
+      - mall-db:/var/lib/mysql
+      - ./database/common/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/mysql-mall/init/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  mysql-hospital:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: parkwise_hospital
+      MYSQL_USER: ${DB_USER:-parkwise}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    ports: ["3308:3306"]
+    volumes:
+      - hospital-db:/var/lib/mysql
+      - ./database/common/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/mysql-hospital/init/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  mysql-university:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: parkwise_university
+      MYSQL_USER: ${DB_USER:-parkwise}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    ports: ["3309:3306"]
+    volumes:
+      - university-db:/var/lib/mysql
+      - ./database/common/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./database/mysql-university/init/002_seed.sql:/docker-entrypoint-initdb.d/002_seed.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  ai-service:
+    build: ./ai-service
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  backend:
+    build: ./backend
+    environment:
+      PORT: 4000
+      AI_SERVICE_URL: http://ai-service:8000
+      MALL_DB_HOST: mysql-mall
+      MALL_DB_PORT: 3306
+      MALL_DB_NAME: parkwise_mall
+      HOSPITAL_DB_HOST: mysql-hospital
+      HOSPITAL_DB_PORT: 3306
+      HOSPITAL_DB_NAME: parkwise_hospital
+      UNIVERSITY_DB_HOST: mysql-university
+      UNIVERSITY_DB_PORT: 3306
+      UNIVERSITY_DB_NAME: parkwise_university
+      DB_USER: ${DB_USER:-parkwise}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+      FACILITY_TIME_ZONE: ${FACILITY_TIME_ZONE:-Asia/Kolkata}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
+    ports: ["4000:4000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      mysql-mall: { condition: service_healthy }
+      mysql-hospital: { condition: service_healthy }
+      mysql-university: { condition: service_healthy }
+      ai-service: { condition: service_healthy }
+volumes:
+  mall-db:
+  hospital-db:
+  university-db:

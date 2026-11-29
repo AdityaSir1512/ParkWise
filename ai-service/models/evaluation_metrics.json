@@ -1,0 +1,61 @@
+{
+  "status": "TRAINED",
+  "dataset": {
+    "name": "Parking Birmingham",
+    "source": "https://archive.ics.uci.edu/dataset/482/parking+birmingham",
+    "license": "CC BY 4.0",
+    "raw_rows": 35717,
+    "input_rows": 35717,
+    "invalid_or_missing_rows_dropped": 385,
+    "duplicate_observations_dropped": 216,
+    "clean_rows": 35116,
+    "feature_samples": 35056
+  },
+  "target": "next_observation_occupancy_pct",
+  "features": [
+    "hour",
+    "day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "capacity",
+    "occupancy_pct",
+    "lag_occupancy_pct"
+  ],
+  "split": {
+    "strategy": "chronological",
+    "train_fraction": 0.8,
+    "cutoff_target_timestamp": "2016-12-02T15:58:52",
+    "train_samples": 27962,
+    "test_samples": 7094,
+    "train_last_target_timestamp": "2016-12-02T15:31:52",
+    "test_first_target_timestamp": "2016-12-02T15:58:52"
+  },
+  "selection_metric": "test RMSE (lower is better)",
+  "models": {
+    "Linear Regression": {
+      "MAE": 5.121283055315581,
+      "RMSE": 9.48440591904378,
+      "R2": 0.8730148428066105
+    },
+    "Random Forest Regressor": {
+      "MAE": 1.9622718972731146,
+      "RMSE": 3.7162236328394305,
+      "R2": 0.9805044102726249
+    },
+    "XGBoost Regressor": {
+      "MAE": 2.0094333324842752,
+      "RMSE": 3.5128835534833787,
+      "R2": 0.9825795165679942
+    }
+  },
+  "best_model": {
+    "name": "XGBoost Regressor",
+    "metrics": {
+      "MAE": 2.0094333324842752,
+      "RMSE": 3.5128835534833787,
+      "R2": 0.9825795165679942
+    }
+  },
+  "evaluated_at": "2026-11-27T17:58:19.742424+00:00"
+}

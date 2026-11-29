@@ -1,0 +1,2 @@
+ALTER TABLE reservations
+  ADD COLUMN hidden_from_user BOOLEAN NOT NULL DEFAULT FALSE;

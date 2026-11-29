@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.git/
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.log
+*.csv
+*.pt
+*.onnx
+datasets/raw/
+datasets/processed/
+tests/
+# Keep models/best_model.joblib: the running service loads this artifact.
+models/*
+!models/best_model.joblib
+!models/evaluation_metrics.json
+!models/.gitkeep
+.DS_Store

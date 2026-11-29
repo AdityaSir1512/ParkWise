@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+uploads/
+models/*.pt
+models/*.onnx
+ai-service/models/*.joblib
+datasets/raw/
+datasets/processed/
+.DS_Store
+
