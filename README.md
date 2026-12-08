@@ -188,6 +188,7 @@ The backend tests use `node --test`; frontend tests run with Vitest. The Python 
 
 ## Documentation
 
+- [Project map](project.md) — folder/file responsibilities and how the frontend, backend, databases, dataset, and AI service connect.
 - [Distributed database design](DATABASE_DESIGN.md) — node partitioning, schema, aggregation, and reservation locking.
 - [AI model card](AI_MODEL_CARD.md) — dataset provenance, training pipeline, measured evaluation, and model limitations.
 - [Technical audit](report.md) — detailed schema, API contracts, test evidence, and measured model metrics.
